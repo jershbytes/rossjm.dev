@@ -1,0 +1,17 @@
+---
+import { render } from 'astro:content';
+import TerminalLayout from '../layouts/TerminalLayout.astro';
+import { getPageEntry } from '../lib/pages';
+
+const entry = await getPageEntry('about');
+const { Content } = await render(entry);
+const title = entry.data.title ?? 'About';
+const description = entry.data.description ?? 'About Josh — DevOps engineer in the public sector.';
+---
+
+<TerminalLayout title={title} description={description} cwd="~/about">
+  <article class="prose">
+    <p class="eyebrow"><span aria-hidden="true">$</span> cat about.md</p>
+    <Content />
+  </article>
+</TerminalLayout>

@@ -1,0 +1,106 @@
+---
+import TerminalLayout from '../layouts/TerminalLayout.astro';
+import { withBase } from '../lib/commands';
+import {
+  formatPostDate,
+  getPosts,
+  isoDate,
+  postSlug,
+  readingTime,
+} from '../lib/posts';
+
+const base = import.meta.env.BASE_URL;
+const posts = await getPosts();
+const latest = posts.slice(0, 3);
+---
+
+<TerminalLayout
+  title="hi welcome"
+  description="Hi, welcome. A personal website and blog that feels like a zsh terminal."
+  cwd="~"
+>
+  <div class="home">
+    <p class="eyebrow"><span aria-hidden="true">$</span> whoami</p>
+    <h1>Hi, welcome.</h1>
+    <p class="lead">
+      I'm <strong>Josh</strong> — a DevOps engineer in the public sector who likes
+      small tools, clear writing, and a well-tuned shell. This is my corner of the
+      internet, built to feel a little like home: a terminal.
+    </p>
+
+    <div class="home-actions">
+      <a class="button-link" href={withBase('/about', base)}>
+        about me <span aria-hidden="true">→</span>
+      </a>
+      <a class="button-link" href={withBase('/resume', base)}>resume</a>
+      <a class="button-link" href={withBase('/blog', base)}>read the blog</a>
+    </div>
+
+    <section class="home-section" aria-labelledby="home-directories">
+      <h2 id="home-directories">
+        <span class="marker" aria-hidden="true">~/</span> directories
+      </h2>
+      <ul class="dir-list">
+        <li>
+          <a class="dir-link" href={withBase('/about', base)}>
+            <span class="dir-name">about/</span>
+            <span class="dir-desc">Who I am, what I do, and where else to find me.</span>
+          </a>
+        </li>
+        <li>
+          <a class="dir-link" href={withBase('/resume', base)}>
+            <span class="dir-name">resume/</span>
+            <span class="dir-desc">Experience, skills, and education.</span>
+          </a>
+        </li>
+        <li>
+          <a class="dir-link" href={withBase('/blog', base)}>
+            <span class="dir-name">blog/</span>
+            <span class="dir-desc">Notes on code, tools, and the web.</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-posts">
+      <h2 id="home-posts">
+        <span class="marker" aria-hidden="true">~/blog/</span> latest posts
+      </h2>
+      {
+        latest.length > 0 ? (
+          <ol class="post-list">
+            {latest.map((post) => {
+              const slug = postSlug(post);
+              return (
+                <li class="post-item">
+                  <div class="post-meta">
+                    <time datetime={isoDate(post.data.date)}>
+                      {formatPostDate(post.data.date)}
+                    </time>
+                    <span>{readingTime(post.body)} min read</span>
+                  </div>
+                  <h3>
+                    <a href={withBase(`/blog/${slug}`, base)}>{post.data.title}</a>
+                  </h3>
+                  <p>{post.data.description}</p>
+                  <p class="post-slug-line">
+                    <code>open {slug}</code>
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <p>
+            No posts yet. Add a Markdown file in <code>src/content/blog/</code>.
+          </p>
+        )
+      }
+    </section>
+
+    <p class="home-tip">
+      <span class="tip-key">tip</span> Type <code>help</code> at the prompt, or press <kbd>Tab</kbd> to
+      complete a command. Everything here is also reachable with the links above.
+    </p>
+  </div>
+</TerminalLayout>

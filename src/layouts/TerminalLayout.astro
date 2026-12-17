@@ -1,0 +1,125 @@
+---
+import '../styles/global.css';
+import {
+  HINT_COMMANDS,
+  PROMPT_GREETING,
+  PROMPT_SYMBOL,
+  withBase,
+} from '../lib/commands';
+import { getPosts, isoDate, postSlug } from '../lib/posts';
+
+interface Props {
+  title: string;
+  description?: string;
+  cwd?: string;
+}
+
+const {
+  title,
+  description = 'A personal website and blog that feels like a zsh terminal.',
+  cwd = '~',
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL;
+const posts = await getPosts();
+const postSummaries = posts.map((post) => ({
+  slug: postSlug(post),
+  title: post.data.title,
+  date: isoDate(post.data.date),
+}));
+
+const pageTitle =
+  title === PROMPT_GREETING ? `${PROMPT_GREETING} — ~` : `${title} — ${PROMPT_GREETING}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+const faviconHref = withBase('/favicon.svg', base);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#070a0f" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    <link rel="icon" type="image/svg+xml" href={faviconHref} />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#terminal-input">Skip to command line</a>
+    <div class="crt" aria-hidden="true"></div>
+
+    <div
+      class="terminal"
+      id="terminal"
+      data-base={base}
+      data-cwd={cwd}
+      data-posts={JSON.stringify(postSummaries)}
+    >
+      <header class="titlebar">
+        <div class="window-dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <p class="window-title">{PROMPT_GREETING} — zsh</p>
+        <p class="window-meta" aria-hidden="true">zsh</p>
+      </header>
+
+      <div class="prompt-bar">
+        <form class="prompt-form" id="terminal-form" autocomplete="off" novalidate>
+          <label class="sr-only" for="terminal-input">
+            Type a command and press Enter
+          </label>
+          <span class="prompt" aria-hidden="true">
+            <span class="prompt-greeting">{PROMPT_GREETING}</span>
+            <span class="prompt-path">{cwd}</span>
+            <span class="prompt-symbol">{PROMPT_SYMBOL}</span>
+          </span>
+          <input
+            class="prompt-input"
+            id="terminal-input"
+            name="command"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="go"
+            autofocus
+            aria-describedby="terminal-hint"
+          />
+        </form>
+        <p class="sr-only" id="terminal-hint">
+          Try help, ls, about, resume, blog, or home. Press Up and Down for command
+          history, and Tab to complete commands and post slugs.
+        </p>
+      </div>
+
+      <main class="terminal-screen" id="terminal-screen">
+        <div class="command-output" id="command-output" aria-live="polite"></div>
+        <div class="page-pane" id="page-pane">
+          <slot />
+        </div>
+      </main>
+
+      <footer class="hint-bar" aria-label="Command shortcuts">
+        <span class="hint-label">try</span>
+        <div class="hint-commands">
+          {
+            HINT_COMMANDS.map((command) => (
+              <button class="hint-command" type="button" data-command={command}>
+                {command}
+              </button>
+            ))
+          }
+        </div>
+        <span class="hint-keys" aria-hidden="true">↑↓ history · Tab complete</span>
+      </footer>
+    </div>
+
+    <script>
+      import '../scripts/terminal';
+    </script>
+  </body>
+</html>

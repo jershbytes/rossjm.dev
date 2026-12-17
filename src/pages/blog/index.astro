@@ -1,0 +1,64 @@
+---
+import TerminalLayout from '../../layouts/TerminalLayout.astro';
+import { withBase } from '../../lib/commands';
+import {
+  formatPostDate,
+  getPosts,
+  isoDate,
+  postSlug,
+  readingTime,
+} from '../../lib/posts';
+
+const base = import.meta.env.BASE_URL;
+const posts = await getPosts();
+---
+
+<TerminalLayout
+  title="blog"
+  description="Notes on code, tools, and the web."
+  cwd="~/blog"
+>
+  <article class="blog-index">
+    <p class="eyebrow"><span aria-hidden="true">$</span> ls blog</p>
+    <h1>Blog</h1>
+    <p class="lead">
+      Notes on code, tools, and the web. {posts.length} {posts.length === 1 ? 'post' : 'posts'} so far.
+    </p>
+
+    {
+      posts.length > 0 ? (
+        <ol class="post-list">
+          {posts.map((post) => {
+            const slug = postSlug(post);
+            return (
+              <li class="post-item">
+                <div class="post-meta">
+                  <time datetime={isoDate(post.data.date)}>
+                    {formatPostDate(post.data.date)}
+                  </time>
+                  <span>{readingTime(post.body)} min read</span>
+                </div>
+                <h2>
+                  <a href={withBase(`/blog/${slug}`, base)}>{post.data.title}</a>
+                </h2>
+                <p>{post.data.description}</p>
+                <ul class="tags" aria-label="Tags">
+                  {post.data.tags.map((tag) => (
+                    <li>{tag}</li>
+                  ))}
+                </ul>
+                <p class="post-slug-line">
+                  <code>open {slug}</code>
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p>
+          No posts yet. Add a Markdown file to <code>src/content/blog/</code>.
+        </p>
+      )
+    }
+  </article>
+</TerminalLayout>

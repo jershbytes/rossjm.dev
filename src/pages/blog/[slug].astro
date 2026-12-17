@@ -1,0 +1,68 @@
+---
+import { render } from 'astro:content';
+import TerminalLayout from '../../layouts/TerminalLayout.astro';
+import { withBase } from '../../lib/commands';
+import {
+  formatPostDate,
+  getPosts,
+  isoDate,
+  postSlug,
+  readingTime,
+  type Post,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: postSlug(post) },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const base = import.meta.env.BASE_URL;
+const slug = postSlug(post);
+const published = isoDate(post.data.date);
+---
+
+<TerminalLayout
+  title={post.data.title}
+  description={post.data.description}
+  cwd={`~/blog/${slug}`}
+>
+  <article class="post">
+    <p class="eyebrow"><span aria-hidden="true">$</span> open {slug}</p>
+
+    <header class="post-header">
+      <h1>{post.data.title}</h1>
+      <p class="post-description">{post.data.description}</p>
+      <div class="post-meta">
+        <time datetime={published}>{formatPostDate(post.data.date)}</time>
+        <span>{readingTime(post.body)} min read</span>
+      </div>
+      {
+        post.data.tags.length > 0 && (
+          <ul class="tags" aria-label="Tags">
+            {post.data.tags.map((tag) => (
+              <li>{tag}</li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="post-footer">
+      <a href={withBase('/blog', base)}>← back to blog</a>
+      <span class="post-slug">~/blog/{slug}</span>
+    </footer>
+  </article>
+</TerminalLayout>
