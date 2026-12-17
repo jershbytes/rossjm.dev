@@ -320,6 +320,19 @@ commit a `public/CNAME` file containing the domain.
 The `public/.nojekyll` file is included so GitHub Pages serves the `_astro/`
 asset directory without Jekyll processing it.
 
+## Keeping dependencies updated
+
+Renovate is configured through the root `renovate.json` file. It extends
+`config:recommended`, so it watches `package.json` / `package-lock.json` for npm
+updates and `.github/workflows/` for GitHub Actions updates, then opens pull
+requests when newer versions are available. Astro and `@astrojs/*` updates are
+grouped into a single `astro` pull request.
+
+Renovate does not run from this repository by itself: install and enable the
+[Renovate GitHub App](https://github.com/apps/renovate) for this repository (or
+run Renovate self-hosted). Once enabled, Renovate reads `renovate.json` and
+opens the dependency dashboard issue and update PRs.
+
 ## Accessibility and motion
 
 - Semantic landmarks and headings, a skip link to the command line, and a
