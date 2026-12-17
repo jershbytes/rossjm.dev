@@ -17,6 +17,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # The site is served at the custom domain root, not at /rossjm.dev.
+      SITE_URL: https://rossjm.dev
+      BASE_PATH: /
     steps:
       - name: Checkout
         uses: actions/checkout@v4
